@@ -1,0 +1,2078 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Habit RPG</title>
+  <style>
+    :root{
+      /* Light RPG theme (DQ/Pokemon-ish) */
+      --bg: #F7F8FB;
+      --card: #FFFFFF;
+      --text: #0F172A;
+      --muted: #475569;
+      --line: #E5E7EB;
+
+      --primary: #2563EB;   /* royal blue */
+      --emerald: #10B981;   /* success */
+      --crimson: #EF4444;   /* danger/boss */
+      --gold: #F59E0B;      /* highlight */
+      --ink: rgba(15,23,42,.9);
+
+      --shadow: 0 10px 24px rgba(15, 23, 42, .08);
+      --shadow2: 0 6px 14px rgba(15, 23, 42, .08);
+      --radius: 18px;
+
+      --tap: 54px;
+      --gap: 12px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      background:
+        radial-gradient(1200px 600px at 20% 0%, rgba(37,99,235,.16), transparent 55%),
+        radial-gradient(900px 500px at 100% 10%, rgba(245,158,11,.12), transparent 60%),
+        radial-gradient(900px 600px at 20% 90%, rgba(16,185,129,.10), transparent 60%),
+        var(--bg);
+      color:var(--text);
+    }
+
+    .wrap{
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 14px 14px calc(14px + env(safe-area-inset-bottom) + 86px);
+    }
+
+    .topbar{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-end;
+      gap: 10px;
+      padding: 6px 2px 10px;
+      flex-wrap: wrap;
+    }
+    .title h1{margin:0;font-size:18px;letter-spacing:.2px}
+    .subtitle{margin:6px 0 0;color:var(--muted);font-size:12px;line-height:1.4}
+
+    .card{
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px;
+    }
+
+    .btnGhost{
+      background: rgba(15,23,42,.02);
+      color: var(--muted);
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      cursor:pointer;
+      font-weight: 900;
+    }
+    .btnGhost:active{transform: translateY(1px)}
+
+    /* Tabs */
+    .tabbar{
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      background: rgba(247,248,251,.82);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--line);
+      z-index: 60;
+    }
+    .tabinner{
+      max-width: 980px;
+      margin: 0 auto;
+      display:grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap: 8px;
+    }
+    .tabbtn{
+      height: 46px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      color: var(--text);
+      font-weight: 950;
+      cursor:pointer;
+      letter-spacing:.2px;
+      box-shadow: var(--shadow2);
+    }
+    .tabbtn.active{
+      border-color: rgba(37,99,235,.35);
+      box-shadow: 0 0 0 3px rgba(37,99,235,.10), var(--shadow2);
+    }
+
+    /* Pages */
+    .page{display:none}
+    .page.active{display:block}
+
+    /* Hero layout: BIG Lv + BIG Character at top */
+    .heroBig{
+      display:grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: var(--gap);
+      align-items: stretch;
+    }
+    @media (max-width: 760px){
+      .heroBig{grid-template-columns: 1fr;}
+    }
+
+    .lvPanel{
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      background:
+        linear-gradient(180deg, rgba(37,99,235,.08), rgba(255,255,255,.0) 55%),
+        #fff;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      min-height: 180px;
+      box-shadow: var(--shadow2);
+    }
+    .lvLabel{
+      color: var(--muted);
+      font-weight: 900;
+      font-size: 12px;
+      letter-spacing: .3px;
+    }
+    .lvValue{
+      font-size: clamp(54px, 10vw, 84px);
+      font-weight: 1000;
+      line-height: 1;
+      margin-top: 4px;
+      letter-spacing: -1px;
+    }
+    .lvTitle{
+      margin-top: 8px;
+      font-weight: 950;
+      color: var(--primary);
+      letter-spacing: .2px;
+    }
+    .lvSub{
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .charPanel{
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      background:
+        linear-gradient(180deg, rgba(245,158,11,.08), rgba(255,255,255,.0) 55%),
+        #fff;
+      box-shadow: var(--shadow2);
+      display:flex;
+      flex-direction:column;
+      gap: 10px;
+      min-height: 180px;
+    }
+    .charTop{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap: 12px;
+    }
+    .charText{min-width:0}
+    .charName{
+      font-weight: 1000;
+      font-size: 16px;
+      letter-spacing: .2px;
+    }
+    .charDesc{
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .charBox{
+      width: 100%;
+      height: 150px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background:
+        radial-gradient(120px 80px at 30% 25%, rgba(37,99,235,.12), transparent 60%),
+        radial-gradient(140px 90px at 80% 20%, rgba(245,158,11,.10), transparent 60%),
+        radial-gradient(160px 120px at 60% 90%, rgba(16,185,129,.10), transparent 60%),
+        #fff;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      position: relative;
+      overflow:hidden;
+    }
+    .sparkle{
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      opacity:0;
+      transform: scale(.98);
+      transition: opacity .35s ease, transform .35s ease;
+      background:
+        radial-gradient(10px 10px at 20% 30%, rgba(245,158,11,.9), transparent 60%),
+        radial-gradient(12px 12px at 70% 20%, rgba(37,99,235,.75), transparent 60%),
+        radial-gradient(10px 10px at 70% 70%, rgba(16,185,129,.75), transparent 60%),
+        radial-gradient(12px 12px at 30% 75%, rgba(239,68,68,.65), transparent 60%);
+      mix-blend-mode: multiply;
+    }
+    .charBox.surprise .sparkle{
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* RPG bars */
+    .barWrap{margin-top: 8px}
+    .barLabelRow{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      align-items:center;
+      margin-bottom: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 900;
+    }
+    .bar{
+      width:100%;
+      height: 14px;
+      border-radius: 10px;
+      background: rgba(15,23,42,.05);
+      border: 1px solid var(--line);
+      overflow:hidden;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.7);
+    }
+    .fill{
+      height:100%;
+      width: 0%;
+      transition: width .35s ease;
+      background: linear-gradient(90deg, rgba(37,99,235,.95), rgba(245,158,11,.85));
+    }
+    .fillBoss{
+      background: linear-gradient(90deg, rgba(239,68,68,.92), rgba(245,158,11,.88));
+    }
+    .barMeta{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .status{font-weight: 950; color: var(--text)}
+
+    /* Info block */
+    .infoGrid{
+      margin-top: 12px;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 760px){
+      .infoGrid{grid-template-columns: 1fr;}
+    }
+    .infoItem{
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 12px;
+      background: #fff;
+      box-shadow: var(--shadow2);
+      display:flex;
+      justify-content:space-between;
+      gap: 10px;
+      align-items:center;
+    }
+    .infoK{color: var(--muted); font-size: 12px; font-weight: 900}
+    .infoV{font-weight: 1000}
+
+    /* Boss teaser */
+    .bossCard{
+      margin-top: 12px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px;
+      background:
+        linear-gradient(180deg, rgba(239,68,68,.06), rgba(255,255,255,0) 60%),
+        #fff;
+      box-shadow: var(--shadow2);
+      display:flex;
+      gap: 12px;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap: wrap;
+    }
+    .bossLeft{
+      display:flex;
+      gap: 12px;
+      align-items:center;
+      min-width: 0;
+    }
+    .bossSil{
+      width: 74px;
+      height: 74px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: rgba(15,23,42,.02);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      overflow:hidden;
+      position: relative;
+    }
+    .bossQ{
+      position:absolute;
+      bottom: 6px;
+      right: 8px;
+      font-weight: 1000;
+      color: rgba(15,23,42,.65);
+      font-size: 18px;
+      text-shadow: 0 1px 0 rgba(255,255,255,.7);
+    }
+    .bossText{min-width:0}
+    .bossTitle{
+      font-weight: 1000;
+      font-size: 14px;
+      letter-spacing:.2px;
+    }
+    .bossSub{
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .pill{
+      font-size: 12px;
+      font-weight: 1000;
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(15,23,42,.02);
+      box-shadow: var(--shadow2);
+    }
+
+    /* Habits list */
+    .habitList{
+      margin-top: 12px;
+      display:flex;
+      flex-direction:column;
+      gap: 10px;
+    }
+    .habit{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: #fff;
+      cursor:pointer;
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      box-shadow: var(--shadow2);
+    }
+    .habit.done{
+      background: rgba(16,185,129,.06);
+      border-color: rgba(16,185,129,.30);
+      box-shadow: 0 0 0 3px rgba(16,185,129,.10), var(--shadow2);
+    }
+    .habitLeft{
+      display:flex;
+      align-items:center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .dot{
+      width: 14px;height:14px;border-radius: 999px;
+      background: rgba(15,23,42,.2);
+      border: 1px solid rgba(15,23,42,.12);
+      flex: 0 0 auto;
+    }
+    .habitName{
+      font-weight: 1000;
+      font-size: 14px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .habitSub{
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 3px;
+    }
+    .habitRight{
+      display:flex;
+      align-items:center;
+      gap: 10px;
+      flex: 0 0 auto;
+    }
+    .check{
+      width: 30px;height:30px;border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(15,23,42,.02);
+      display:flex;align-items:center;justify-content:center;
+      font-weight: 1000;
+      font-size: 16px;
+      box-shadow: var(--shadow2);
+    }
+
+    /* Habits settings */
+    .formRow{
+      display:grid;
+      grid-template-columns: 1fr 120px 120px;
+      gap: 10px;
+      align-items:end;
+    }
+    @media (max-width: 760px){
+      .formRow{grid-template-columns: 1fr;}
+    }
+    label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px;font-weight:1000}
+    input[type="text"], input[type="number"], input[type="color"]{
+      width:100%;
+      height: 46px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      padding: 0 12px;
+      font-weight: 900;
+      outline:none;
+      box-shadow: var(--shadow2);
+    }
+    input[type="color"]{padding: 6px 8px}
+    input[type="number"]{padding-right: 8px}
+
+    .btnRow{
+      margin-top:10px;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+    }
+    .btn{
+      height: 46px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      font-weight: 1000;
+      cursor:pointer;
+      box-shadow: var(--shadow2);
+    }
+    .btn:active{transform: translateY(1px)}
+    .btnGood{border-color: rgba(16,185,129,.35); box-shadow: 0 0 0 3px rgba(16,185,129,.10), var(--shadow2)}
+    .btnGold{border-color: rgba(245,158,11,.35); box-shadow: 0 0 0 3px rgba(245,158,11,.10), var(--shadow2)}
+    .btnBad{border-color: rgba(239,68,68,.35); box-shadow: 0 0 0 3px rgba(239,68,68,.10), var(--shadow2)}
+    .btnBlue{border-color: rgba(37,99,235,.35); box-shadow: 0 0 0 3px rgba(37,99,235,.10), var(--shadow2)}
+    .btn:disabled{opacity:.55; cursor:not-allowed}
+
+    .habList{
+      margin-top: 12px;
+      display:flex;
+      flex-direction:column;
+      gap: 10px;
+    }
+    .habItem{
+      padding: 12px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: #fff;
+      box-shadow: var(--shadow2);
+      display:flex;
+      justify-content:space-between;
+      gap: 10px;
+      align-items:center;
+      flex-wrap: wrap;
+    }
+    .habItemLeft{
+      display:flex; align-items:center; gap:10px; min-width: 0;
+    }
+    .habControls{
+      display:flex; gap: 8px; align-items:center; flex-wrap: wrap;
+    }
+    .miniBtn{
+      height: 40px;
+      padding: 0 10px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      font-weight: 1000;
+      cursor:pointer;
+      box-shadow: var(--shadow2);
+    }
+    .miniBtn:active{transform: translateY(1px)}
+    .miniBtn.bad{border-color: rgba(239,68,68,.35)}
+    .miniBtn.blue{border-color: rgba(37,99,235,.35)}
+    .miniBtn.gold{border-color: rgba(245,158,11,.35)}
+
+    /* Stats & Collection */
+    h2{
+      margin: 0 0 10px;
+      font-size: 14px;
+      font-weight: 1000;
+      letter-spacing: .2px;
+    }
+    .small{color:var(--muted);font-size:12px;margin-top:10px;line-height:1.5}
+
+    .statList{
+      margin-top: 12px;
+      display:flex;
+      flex-direction:column;
+      gap: 10px;
+    }
+    .statItem{
+      padding: 12px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: #fff;
+      box-shadow: var(--shadow2);
+      display:flex;
+      justify-content:space-between;
+      gap: 10px;
+      align-items:center;
+    }
+    .statNums{
+      display:flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content:flex-end;
+    }
+    .badge{
+      font-size: 12px;
+      font-weight: 1000;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(15,23,42,.02);
+      box-shadow: var(--shadow2);
+    }
+
+    /* Heatmap */
+    .heatWrap{
+      margin-top: 12px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: #fff;
+      padding: 12px;
+      overflow:auto;
+      box-shadow: var(--shadow2);
+    }
+    .heatHeader{
+      display:flex;
+      justify-content:space-between;
+      gap: 10px;
+      align-items:center;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      font-weight: 900;
+    }
+    .heatGrid{
+      display:grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 12px;
+      grid-template-rows: repeat(7, 12px);
+      gap: 4px;
+      align-items: start;
+    }
+    .cell{
+      width: 12px; height: 12px;
+      border-radius: 3px;
+      background: rgba(15,23,42,.05);
+      border: 1px solid var(--line);
+    }
+    .legend{
+      display:flex; gap: 6px; align-items:center; flex-wrap: wrap;
+    }
+    .legBox{
+      width: 12px; height: 12px; border-radius: 3px;
+      border: 1px solid var(--line);
+    }
+
+    /* Toast */
+    .toast{
+      margin-top: 10px;
+      min-height: 16px;
+      font-size: 13px;
+      font-weight: 900;
+    }
+    .toast.good{color: var(--emerald)}
+    .toast.bad{color: var(--crimson)}
+    .toast.gold{color: var(--gold)}
+
+    /* Collection grids */
+    .collectGrid{
+      margin-top: 12px;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 760px){
+      .collectGrid{grid-template-columns: 1fr;}
+    }
+    .collectItem{
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: var(--shadow2);
+      padding: 12px;
+      display:flex;
+      gap: 12px;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap: wrap;
+    }
+    .collectLeft{
+      display:flex; gap: 12px; align-items:center; min-width:0;
+    }
+    .thumb{
+      width: 74px; height: 74px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: rgba(15,23,42,.02);
+      display:flex; align-items:center; justify-content:center;
+      overflow:hidden;
+      position: relative;
+    }
+    .thumb .qmark{
+      position:absolute;
+      bottom: 6px; right: 8px;
+      font-weight: 1000;
+      font-size: 18px;
+      color: rgba(15,23,42,.55);
+    }
+    .collectText{min-width:0}
+    .collectTitle{
+      font-weight: 1000;
+      font-size: 14px;
+      letter-spacing: .2px;
+      white-space: nowrap;
+      overflow:hidden;
+      text-overflow: ellipsis;
+      max-width: 56vw;
+    }
+    .collectSub{
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height:1.45;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="topbar">
+      <div class="title">
+        <h1>Habit RPG</h1>
+        <div class="subtitle">今日の重み合計Wが必要XP（Lvが上がるほど係数で難化）。ボス討伐でボーナスXP。</div>
+      </div>
+      <button id="resetBtn" class="btnGhost">リセット</button>
+    </div>
+
+    <!-- TODAY -->
+    <section id="pageToday" class="page active">
+      <section class="card">
+        <div class="heroBig">
+          <div class="lvPanel">
+            <div>
+              <div class="lvLabel">LEVEL</div>
+              <div id="levelValue" class="lvValue">1</div>
+              <div id="levelTitle" class="lvTitle">Egg</div>
+              <div id="levelCoef" class="lvSub">必要XP係数：×1.0</div>
+            </div>
+
+            <div class="barWrap">
+              <div class="barLabelRow">
+                <span>Lvゲージ</span>
+                <span id="levelPct">0%</span>
+              </div>
+              <div class="bar"><div id="levelFill" class="fill"></div></div>
+              <div class="barMeta">
+                <span id="toNext">次Lvまで：—</span>
+                <span id="statusText" class="status">READY</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="charPanel">
+            <div class="charTop">
+              <div class="charText">
+                <div id="charName" class="charName">Egg</div>
+                <div id="charDesc" class="charDesc">小さな一歩が、やがて進化になる。</div>
+              </div>
+              <div class="pill" id="charStagePill">EVOLVE</div>
+            </div>
+            <div id="charBox" class="charBox">
+              <div class="sparkle"></div>
+              <div id="charSvg"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Info block moved lower (as requested) -->
+        <div class="infoGrid">
+          <div class="infoItem"><span class="infoK">今日</span><span id="todayDate" class="infoV">—</span></div>
+          <div class="infoItem"><span class="infoK">今日のXP</span><span id="todayXp" class="infoV">0 / 0</span></div>
+          <div class="infoItem"><span class="infoK">次のLvまで</span><span id="toNextNum" class="infoV">—</span></div>
+          <div class="infoItem"><span class="infoK">連続（全体）</span><span id="globalStreak" class="infoV">0日</span></div>
+        </div>
+
+        <!-- Boss teaser / boss fight -->
+        <div id="bossCard" class="bossCard">
+          <div class="bossLeft">
+            <div class="bossSil" id="bossThumb">
+              <div id="bossThumbSvg"></div>
+              <div class="bossQ" id="bossQ">?</div>
+            </div>
+            <div class="bossText">
+              <div class="bossTitle" id="bossTitle">BOSS：???</div>
+              <div class="bossSub" id="bossSub">次のボスまで：あと— Lv</div>
+            </div>
+          </div>
+          <div class="pill" id="bossRightPill">NEXT BOSS</div>
+
+          <div id="bossFightArea" style="width:100%; display:none; margin-top:10px;">
+            <div class="barLabelRow">
+              <span id="bossHpText">HP —</span>
+              <span id="bossHint">習慣完了（重み）= ダメージ</span>
+            </div>
+            <div class="bar"><div id="bossFill" class="fill fillBoss"></div></div>
+            <div class="barMeta">
+              <span id="bossStatus" class="status">FIGHT!</span>
+              <span id="bossReward" class="status">討伐報酬：+—XP</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="toast" class="toast" aria-live="polite"></div>
+        <div class="small" id="todayNote">
+          タップで完了/未完了。重み（XP）も反映されます。
+        </div>
+      </section>
+
+      <section class="card" style="margin-top:12px;">
+        <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;">
+          <div style="font-weight:1000;">今日の習慣</div>
+          <div class="pill" id="habitCount">0</div>
+        </div>
+        <div id="habitList" class="habitList"></div>
+      </section>
+    </section>
+
+    <!-- HABITS -->
+    <section id="pageHabits" class="page">
+      <section class="card">
+        <h2>習慣の追加</h2>
+
+        <div class="formRow">
+          <div>
+            <label>習慣名</label>
+            <input id="newName" type="text" placeholder="例：筋トレ / 早起き / 読書" />
+          </div>
+          <div>
+            <label>色</label>
+            <input id="newColor" type="color" value="#2563EB" />
+          </div>
+          <div>
+            <label>重み（XP）</label>
+            <input id="newWeight" type="number" min="1" max="9" step="1" value="1" />
+          </div>
+        </div>
+
+        <div class="btnRow">
+          <button id="addHabitBtn" class="btn btnGood">追加</button>
+          <button id="exportBtn" class="btn btnGold">データ書き出し</button>
+        </div>
+
+        <div class="small">
+          削除は「アーカイブ」扱い（過去ログ保護）。並び替えは↑↓。<br/>
+          ※「全体ストリーク」は“現在の習慣セットで見た連続コンプ”として計算しています。
+        </div>
+      </section>
+
+      <section class="card" style="margin-top:12px;">
+        <h2>習慣一覧</h2>
+        <div id="habList" class="habList"></div>
+      </section>
+    </section>
+
+    <!-- STATS -->
+    <section id="pageStats" class="page">
+      <section class="card">
+        <h2>統計</h2>
+        <div class="small" id="statsSummary">—</div>
+
+        <div id="statList" class="statList"></div>
+
+        <div class="heatWrap">
+          <div class="heatHeader">
+            <span>ヒートマップ（過去約1年 / 達成率）</span>
+            <div class="legend">
+              <span>低</span>
+              <div class="legBox" id="leg0"></div>
+              <div class="legBox" id="leg1"></div>
+              <div class="legBox" id="leg2"></div>
+              <div class="legBox" id="leg3"></div>
+              <span>高</span>
+            </div>
+          </div>
+          <div id="heatGrid" class="heatGrid"></div>
+          <div class="small">色の濃さ＝その日の「達成率（今日XP / 今日の最大XP）」</div>
+        </div>
+      </section>
+    </section>
+
+    <!-- COLLECTION -->
+    <section id="pageCollection" class="page">
+      <section class="card">
+        <h2>Collection</h2>
+        <div class="small">未解放は影絵（?）。解放すると全貌が表示され、コレクションされます。</div>
+
+        <div style="margin-top:14px;">
+          <h2>Boss Bestiary</h2>
+          <div id="bossCollection" class="collectGrid"></div>
+        </div>
+
+        <div style="margin-top:14px;">
+          <h2>Evolution</h2>
+          <div id="evoCollection" class="collectGrid"></div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <div class="tabbar">
+    <div class="tabinner">
+      <button id="tabToday" class="tabbtn active">Today</button>
+      <button id="tabHabits" class="tabbtn">Habits</button>
+      <button id="tabStats" class="tabbtn">Stats</button>
+      <button id="tabCollection" class="tabbtn">Collection</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "habit_rpg_v2_light";
+
+      const dayMs = 24 * 60 * 60 * 1000;
+
+      // Boss levels fixed (your choice)
+      const BOSSES = [
+        { level: 5,  key: "boss5",  name: "Slime King",     desc: "序章の門番。習慣がダメージになる。" },
+        { level: 9,  key: "boss9",  name: "Goblin Chief",   desc: "続ける者を試す。迷いを断て。" },
+        { level: 14, key: "boss14", name: "Iron Golem",     desc: "中盤の壁。積み上げの強さを見せろ。" },
+        { level: 20, key: "boss20", name: "Dragon Lord",    desc: "終章。ここまで来たら本物。" },
+        { level: 25, key: "boss25", name: "Shadow King",    desc: "EX。影の王。伝説へようこそ。" },
+      ];
+
+      // Evolution stages (designed to feel like “3 months to final” with XP coefficient)
+      const EVOS = [
+        { level: 1,  key: "egg",      name: "Egg",            title: "Hatchling", desc: "小さな一歩が、やがて進化になる。" },
+        { level: 5,  key: "hatch",    name: "Hatchling",      title: "Brave",     desc: "殻が割れた。継続が形になってきた。" },
+        { level: 10, key: "slime",    name: "Slime",          title: "Adventurer",desc: "日々の積み上げが“習慣”に変わる。" },
+        { level: 15, key: "knight",   name: "Knight Slime",   title: "Knight",    desc: "難しい日でもやる人になった。" },
+        { level: 20, key: "dragon",   name: "Dragon",         title: "Champion",  desc: "強い。次は“伝説”の領域。" },
+        { level: 25, key: "ancient",  name: "Ancient Dragon", title: "Legend",    desc: "サプライズ解放。君は想定外だ。" },
+      ];
+
+      // Boss HP tuning
+      const BOSS_HP_BASE = 22;       // base
+      const BOSS_HP_STEP = 8;        // per boss index
+      const BOSS_BONUS_RATIO = 0.35; // reward = maxHP * ratio
+
+      // XP coefficient by level bands (your choice)
+      function xpCoef(level){
+        if (level < 10) return 1.0;
+        if (level < 20) return 1.2;
+        return 1.5;
+      }
+
+      // DOM
+      const $ = (id) => document.getElementById(id);
+
+      const tabToday = $("tabToday");
+      const tabHabits = $("tabHabits");
+      const tabStats = $("tabStats");
+      const tabCollection = $("tabCollection");
+
+      const pageToday = $("pageToday");
+      const pageHabits = $("pageHabits");
+      const pageStats = $("pageStats");
+      const pageCollection = $("pageCollection");
+
+      const resetBtn = $("resetBtn");
+      const exportBtn = $("exportBtn");
+
+      const levelValue = $("levelValue");
+      const levelTitle = $("levelTitle");
+      const levelCoefEl = $("levelCoef");
+      const levelFill = $("levelFill");
+      const levelPct = $("levelPct");
+      const toNext = $("toNext");
+      const toNextNum = $("toNextNum");
+      const statusText = $("statusText");
+
+      const todayDate = $("todayDate");
+      const todayXp = $("todayXp");
+      const globalStreak = $("globalStreak");
+
+      const charName = $("charName");
+      const charDesc = $("charDesc");
+      const charStagePill = $("charStagePill");
+      const charBox = $("charBox");
+      const charSvg = $("charSvg");
+
+      const bossCard = $("bossCard");
+      const bossThumb = $("bossThumb");
+      const bossThumbSvg = $("bossThumbSvg");
+      const bossQ = $("bossQ");
+      const bossTitle = $("bossTitle");
+      const bossSub = $("bossSub");
+      const bossRightPill = $("bossRightPill");
+      const bossFightArea = $("bossFightArea");
+      const bossHpText = $("bossHpText");
+      const bossFill = $("bossFill");
+      const bossHint = $("bossHint");
+      const bossStatus = $("bossStatus");
+      const bossReward = $("bossReward");
+
+      const toast = $("toast");
+      const todayNote = $("todayNote");
+
+      const habitCount = $("habitCount");
+      const habitList = $("habitList");
+
+      const newName = $("newName");
+      const newColor = $("newColor");
+      const newWeight = $("newWeight");
+      const addHabitBtn = $("addHabitBtn");
+      const habList = $("habList");
+
+      const statsSummary = $("statsSummary");
+      const statList = $("statList");
+      const heatGrid = $("heatGrid");
+      const leg0 = $("leg0"), leg1 = $("leg1"), leg2 = $("leg2"), leg3 = $("leg3");
+
+      const bossCollection = $("bossCollection");
+      const evoCollection = $("evoCollection");
+
+      // Helpers
+      function startOfDay(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+      function keyOf(d){
+        const y = d.getFullYear();
+        const m = String(d.getMonth()+1).padStart(2,"0");
+        const dd = String(d.getDate()).padStart(2,"0");
+        return `${y}-${m}-${dd}`;
+      }
+      function todayKey(){ return keyOf(new Date()); }
+      function fmtDate(d){
+        const y = d.getFullYear();
+        const m = String(d.getMonth()+1).padStart(2,"0");
+        const dd = String(d.getDate()).padStart(2,"0");
+        return `${y}/${m}/${dd}`;
+      }
+      function clamp(n,a,b){ return Math.max(a, Math.min(b,n)); }
+      function uid(){ return "h_" + Math.random().toString(16).slice(2) + Date.now().toString(16); }
+
+      function setToast(msg, kind=""){
+        toast.textContent = msg;
+        toast.className = `toast ${kind}`.trim();
+        if (msg){
+          clearTimeout(setToast._t);
+          setToast._t = setTimeout(()=>{ toast.textContent=""; toast.className="toast"; }, 3000);
+        }
+      }
+
+      // State
+      function defaultState(){
+        const now = startOfDay(new Date()).toISOString();
+        return {
+          version: 2,
+          habits: [
+            { id: uid(), name: "筋トレ", color: "#EF4444", weight: 2, order: 1, archived: false, createdAt: now },
+            { id: uid(), name: "読書",   color: "#2563EB", weight: 1, order: 2, archived: false, createdAt: now },
+            { id: uid(), name: "散歩",   color: "#10B981", weight: 1, order: 3, archived: false, createdAt: now },
+          ],
+          daily: {},
+          player: {
+            level: 1,
+            xpInLevel: 0,
+            totalXp: 0,
+            defeatedBossKeys: [], // e.g., ["boss5"]
+            activeBoss: null,     // { key, level, maxHp, hp, index }
+            trophies: [],
+            lastLevelUpAt: null,
+          }
+        };
+      }
+      function load(){
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw){
+          const s = defaultState();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+          return s;
+        }
+        try{
+          const s = JSON.parse(raw);
+          if (!s.habits || !s.daily || !s.player) throw new Error("bad");
+          if (!Array.isArray(s.player.defeatedBossKeys)) s.player.defeatedBossKeys = [];
+          return s;
+        }catch{
+          localStorage.removeItem(STORAGE_KEY);
+          const s = defaultState();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+          return s;
+        }
+      }
+      function save(s){ localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); }
+      function getActiveHabits(s){
+        return s.habits.filter(h=>!h.archived).sort((a,b)=>(a.order??0)-(b.order??0));
+      }
+      function ensureDay(s, dateKey){
+        if (!s.daily[dateKey]) s.daily[dateKey] = { completed: {}, lastTouchedAt: Date.now() };
+        return s.daily[dateKey];
+      }
+      function isCompleted(s, dateKey, habitId){
+        const day = ensureDay(s, dateKey);
+        return !!day.completed[habitId];
+      }
+
+      function todayMaxXp(s){
+        const habits = getActiveHabits(s);
+        return habits.reduce((sum,h)=>sum + (Number(h.weight)||1), 0);
+      }
+      function todayEarnedXp(s){
+        const habits = getActiveHabits(s);
+        const dk = todayKey();
+        return habits.reduce((sum,h)=> sum + (isCompleted(s, dk, h.id) ? (Number(h.weight)||1) : 0), 0);
+      }
+
+      function threshold(s){
+        const W = Math.max(1, todayMaxXp(s));
+        const coef = xpCoef(s.player.level);
+        return Math.max(1, Math.ceil(W * coef));
+      }
+
+      // Global streak: consecutive days where completion ratio (todayXP / maxXP) >= 1 using current habits
+      function completionRatio(s, dateKey){
+        const habits = getActiveHabits(s);
+        const max = habits.reduce((sum,h)=>sum + (Number(h.weight)||1), 0);
+        if (max <= 0) return 0;
+        const day = ensureDay(s, dateKey);
+        let earned = 0;
+        for (const h of habits){
+          if (day.completed[h.id]) earned += (Number(h.weight)||1);
+        }
+        return earned / max;
+      }
+      function computeGlobalStreak(s){
+        let streak = 0;
+        let cursor = startOfDay(new Date());
+        for (let i=0;i<400;i++){
+          const dk = keyOf(cursor);
+          if (completionRatio(s, dk) >= 0.999){
+            streak += 1;
+            cursor = new Date(cursor.getTime() - dayMs);
+          }else break;
+        }
+        return streak;
+      }
+
+      // Habit streak/total
+      function computeHabitStreak(s, habitId){
+        let streak = 0;
+        let cursor = startOfDay(new Date());
+        while (true){
+          const dk = keyOf(cursor);
+          const day = s.daily[dk];
+          if (!day?.completed?.[habitId]) break;
+          streak += 1;
+          cursor = new Date(cursor.getTime() - dayMs);
+        }
+        return streak;
+      }
+      function computeHabitTotal(s, habitId){
+        let total = 0;
+        for (const dk in s.daily){
+          if (s.daily[dk]?.completed?.[habitId]) total += 1;
+        }
+        return total;
+      }
+
+      // Boss logic
+      function getBossIndexByLevel(level){
+        return BOSSES.findIndex(b=>b.level===level);
+      }
+      function nextBossForLevel(level){
+        for (const b of BOSSES){
+          if (level <= b.level && !isBossDefeated(state, b.key)) return b;
+        }
+        // if all defeated or higher, next is none
+        return null;
+      }
+      function isBossDefeated(s, bossKey){
+        return s.player.defeatedBossKeys.includes(bossKey);
+      }
+
+      function maybeSpawnBoss(s){
+        // spawn when player level reaches a boss level and that boss not defeated and no active boss
+        const p = s.player;
+        if (p.activeBoss && p.activeBoss.hp > 0) return;
+        const boss = BOSSES.find(b=>b.level === p.level);
+        if (!boss) return;
+        if (isBossDefeated(s, boss.key)) return;
+
+        const idx = getBossIndexByLevel(boss.level);
+        const maxHp = BOSS_HP_BASE + BOSS_HP_STEP * Math.max(1, idx+1);
+        p.activeBoss = {
+          key: boss.key,
+          level: boss.level,
+          name: boss.name,
+          index: idx,
+          maxHp,
+          hp: maxHp
+        };
+      }
+
+      function bossRewardXp(activeBoss){
+        if (!activeBoss) return 0;
+        return Math.max(1, Math.round(activeBoss.maxHp * BOSS_BONUS_RATIO));
+      }
+
+      function applyBossDamage(s, deltaXp){
+        const p = s.player;
+        if (!p.activeBoss || p.activeBoss.hp <= 0) return { defeated:false, bonus:0 };
+        if (deltaXp <= 0) return { defeated:false, bonus:0 };
+
+        p.activeBoss.hp = Math.max(0, p.activeBoss.hp - deltaXp);
+        if (p.activeBoss.hp === 0){
+          const bonus = bossRewardXp(p.activeBoss);
+          const defeatedKey = p.activeBoss.key;
+          if (!p.defeatedBossKeys.includes(defeatedKey)) p.defeatedBossKeys.push(defeatedKey);
+          p.trophies.push(`${defeatedKey} defeated`);
+          p.activeBoss = null;
+          return { defeated:true, bonus };
+        }
+        return { defeated:false, bonus:0 };
+      }
+
+      // XP/Level
+      function addXp(s, amount, reason=""){
+        const p = s.player;
+        const amt = Math.max(0, Math.round(amount));
+        if (!amt) return { leveled:false, levelsGained:0 };
+
+        p.totalXp += amt;
+        p.xpInLevel += amt;
+
+        let leveled = false;
+        let levelsGained = 0;
+        let guard = 60;
+        while (p.xpInLevel >= threshold(s) && guard-- > 0){
+          p.xpInLevel -= threshold(s);
+          p.level += 1;
+          p.lastLevelUpAt = Date.now();
+          leveled = true;
+          levelsGained += 1;
+
+          // boss can spawn exactly on boss level
+          maybeSpawnBoss(s);
+        }
+        if (leveled){
+          setToast(`Lv UP! +${levelsGained}（${reason || "継続"}）`, "good");
+          // sparkle
+          charBox.classList.add("surprise");
+          setTimeout(()=>charBox.classList.remove("surprise"), 900);
+        }
+        return { leveled, levelsGained };
+      }
+
+      // SVG helpers (character & bosses)
+      function svgEgg(colorA="#ffffff", colorB="#dbeafe"){
+        return `
+        <svg width="120" height="120" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="eg" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="${colorA}"/>
+              <stop offset="100%" stop-color="${colorB}"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="60" cy="68" rx="28" ry="38" fill="url(#eg)" stroke="rgba(15,23,42,.18)" stroke-width="2"/>
+          <path d="M44 76 C54 72, 56 82, 66 78 C72 76, 80 82, 86 78"
+                fill="none" stroke="rgba(15,23,42,.30)" stroke-width="4" stroke-linecap="round"/>
+        </svg>`;
+      }
+      function svgHatch(){
+        return `
+        <svg width="120" height="120" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="hg" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="rgba(255,255,255,.98)"/>
+              <stop offset="100%" stop-color="rgba(191,219,254,.70)"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="60" cy="66" rx="28" ry="38" fill="url(#hg)" stroke="rgba(15,23,42,.18)" stroke-width="2"/>
+          <path d="M40 80 L54 70 L60 84 L70 66 L84 80" fill="none" stroke="rgba(37,99,235,.55)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="50" cy="62" r="3" fill="rgba(15,23,42,.65)"/>
+          <circle cx="70" cy="62" r="3" fill="rgba(15,23,42,.65)"/>
+        </svg>`;
+      }
+      function svgSlime(){
+        return `
+        <svg width="120" height="120" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="sg" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="rgba(16,185,129,.95)"/>
+              <stop offset="100%" stop-color="rgba(16,185,129,.35)"/>
+            </radialGradient>
+          </defs>
+          <path d="M30 78 Q34 40 60 38 Q86 40 90 78 Q90 98 60 98 Q30 98 30 78Z"
+                fill="url(#sg)" stroke="rgba(15,23,42,.18)" stroke-width="2"/>
+          <circle cx="50" cy="66" r="4" fill="rgba(15,23,42,.72)"/>
+          <circle cx="70" cy="66" r="4" fill="rgba(15,23,42,.72)"/>
+          <path d="M52 78 Q60 84 68 78" fill="none" stroke="rgba(15,23,42,.55)" stroke-width="3" stroke-linecap="round"/>
+        </svg>`;
+      }
+      function svgKnight(){
+        return `
+        <svg width="120" height="120" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="kg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="rgba(37,99,235,.88)"/>
+              <stop offset="100%" stop-color="rgba(37,99,235,.30)"/>
+            </linearGradient>
+          </defs>
+          <path d="M30 80 Q34 42 60 40 Q86 42 90 80 Q90 100 60 100 Q30 100 30 80Z"
+                fill="url(#kg)" stroke="rgba(15,23,42,.18)" stroke-width="2"/>
+          <path d="M46 44 L60 32 L74 44" fill="none" stroke="rgba(245,158,11,.85)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="46" y="72" width="28" height="16" rx="5" fill="rgba(15,23,42,.12)" stroke="rgba(15,23,42,.18)"/>
+          <circle cx="50" cy="64" r="4" fill="rgba(15,23,42,.72)"/>
+          <circle cx="70" cy="64" r="4" fill="rgba(15,23,42,.72)"/>
+        </svg>`;
+      }
+      function svgDragon(){
+        return `
+        <svg width="120" height="120" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="dg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="rgba(239,68,68,.88)"/>
+              <stop offset="100%" stop-color="rgba(245,158,11,.35)"/>
+            </linearGradient>
+          </defs>
+          <path d="M28 82 Q34 44 60 42 Q86 44 92 74 Q96 96 60 102 Q30 102 28 82Z"
+                fill="url(#dg)" stroke="rgba(15,23,42,.18)" stroke-width="2"/>
+          <path d="M44 46 Q48 30 60 28 Q72 30 76 46" fill="none" stroke="rgba(245,158,11,.90)" stroke-width="5" stroke-linecap="round"/>
+          <path d="M38 66 L22 56 L30 82" fill="none" stroke="rgba(37,99,235,.60)" stroke-width="5" stroke-linecap="round"/>
+          <path d="M82 66 L98 56 L90 82" fill="none" stroke="rgba(37,99,235,.60)" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="52" cy="68" r="4" fill="rgba(15,23,42,.80)"/>
+          <circle cx="70" cy="68" r="4" fill="rgba(15,23,42,.80)"/>
+        </svg>`;
+      }
+      function svgAncient(){
+        return `
+        <svg width="120" height="120" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="ag" cx="45%" cy="35%" r="70%">
+              <stop offset="0%" stop-color="rgba(245,158,11,.95)"/>
+              <stop offset="55%" stop-color="rgba(37,99,235,.55)"/>
+              <stop offset="100%" stop-color="rgba(16,185,129,.35)"/>
+            </radialGradient>
+          </defs>
+          <circle cx="60" cy="60" r="36" fill="url(#ag)" stroke="rgba(15,23,42,.18)" stroke-width="2"/>
+          <path d="M60 20 L66 40 L88 44 L72 56 L76 78 L60 66 L44 78 L48 56 L32 44 L54 40 Z"
+                fill="rgba(255,255,255,.25)" stroke="rgba(255,255,255,.15)"/>
+        </svg>`;
+      }
+
+      function svgBossSilhouette(kind="generic"){
+        // Simple silhouette shapes (black-ish)
+        const fill = "rgba(15,23,42,.78)";
+        if (kind === "boss5"){ // slime king silhouette
+          return `
+          <svg width="70" height="70" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+            <path d="M30 78 Q34 40 60 38 Q86 40 90 78 Q90 98 60 98 Q30 98 30 78Z"
+                  fill="${fill}"/>
+            <path d="M42 44 L34 30 L48 40" fill="${fill}"/>
+            <path d="M78 44 L86 30 L72 40" fill="${fill}"/>
+          </svg>`;
+        }
+        if (kind === "boss9"){ // goblin chief silhouette
+          return `
+          <svg width="70" height="70" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+            <path d="M36 86 Q40 46 60 44 Q80 46 84 86 Q84 102 60 104 Q36 102 36 86Z" fill="${fill}"/>
+            <path d="M34 58 L18 52 L30 70" fill="${fill}"/>
+            <path d="M86 58 L102 52 L90 70" fill="${fill}"/>
+            <rect x="48" y="36" width="24" height="10" rx="4" fill="${fill}"/>
+          </svg>`;
+        }
+        if (kind === "boss14"){ // iron golem silhouette
+          return `
+          <svg width="70" height="70" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+            <rect x="34" y="30" width="52" height="60" rx="10" fill="${fill}"/>
+            <rect x="24" y="44" width="16" height="36" rx="8" fill="${fill}"/>
+            <rect x="80" y="44" width="16" height="36" rx="8" fill="${fill}"/>
+            <rect x="48" y="20" width="24" height="14" rx="7" fill="${fill}"/>
+          </svg>`;
+        }
+        if (kind === "boss20"){ // dragon lord silhouette
+          return `
+          <svg width="70" height="70" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+            <path d="M28 82 Q34 44 60 42 Q86 44 92 74 Q96 96 60 102 Q30 102 28 82Z"
+                  fill="${fill}"/>
+            <path d="M38 66 L18 56 L30 92" fill="${fill}"/>
+            <path d="M82 66 L102 56 L90 92" fill="${fill}"/>
+            <path d="M44 46 Q48 30 60 28 Q72 30 76 46" fill="${fill}"/>
+          </svg>`;
+        }
+        // EX shadow king silhouette
+        return `
+        <svg width="70" height="70" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <path d="M30 88 Q34 40 60 38 Q86 40 90 88 Q90 106 60 108 Q30 106 30 88Z" fill="${fill}"/>
+          <path d="M60 18 L70 38 L92 44 L76 58 L80 80 L60 68 L40 80 L44 58 L28 44 L50 38 Z"
+                fill="${fill}"/>
+        </svg>`;
+      }
+
+      function svgBossRevealed(bossKey){
+        // Use colorful variants to feel “revealed”
+        if (bossKey === "boss5") return svgSlime();
+        if (bossKey === "boss9") return `
+          <svg width="120" height="120" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="gb" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="rgba(245,158,11,.85)"/>
+                <stop offset="100%" stop-color="rgba(239,68,68,.30)"/>
+              </linearGradient>
+            </defs>
+            <path d="M36 86 Q40 46 60 44 Q80 46 84 86 Q84 102 60 104 Q36 102 36 86Z" fill="url(#gb)" stroke="rgba(15,23,42,.18)" stroke-width="2"/>
+            <path d="M34 58 L18 52 L30 70" fill="rgba(37,99,235,.55)"/>
+            <path d="M86 58 L102 52 L90 70" fill="rgba(37,99,235,.55)"/>
+            <circle cx="52" cy="70" r="4" fill="rgba(15,23,42,.75)"/>
+            <circle cx="68" cy="70" r="4" fill="rgba(15,23,42,.75)"/>
+          </svg>`;
+        if (bossKey === "boss14") return `
+          <svg width="120" height="120" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="ig" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="rgba(148,163,184,.95)"/>
+                <stop offset="100%" stop-color="rgba(37,99,235,.25)"/>
+              </linearGradient>
+            </defs>
+            <rect x="34" y="30" width="52" height="60" rx="10" fill="url(#ig)" stroke="rgba(15,23,42,.18)" stroke-width="2"/>
+            <rect x="24" y="44" width="16" height="36" rx="8" fill="rgba(148,163,184,.85)" stroke="rgba(15,23,42,.18)" stroke-width="2"/>
+            <rect x="80" y="44" width="16" height="36" rx="8" fill="rgba(148,163,184,.85)" stroke="rgba(15,23,42,.18)" stroke-width="2"/>
+            <rect x="48" y="20" width="24" height="14" rx="7" fill="rgba(245,158,11,.75)"/>
+            <circle cx="52" cy="56" r="4" fill="rgba(15,23,42,.75)"/>
+            <circle cx="68" cy="56" r="4" fill="rgba(15,23,42,.75)"/>
+          </svg>`;
+        if (bossKey === "boss20") return svgDragon();
+        // boss25
+        return `
+          <svg width="120" height="120" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="sk" cx="45%" cy="35%" r="70%">
+                <stop offset="0%" stop-color="rgba(15,23,42,.85)"/>
+                <stop offset="55%" stop-color="rgba(37,99,235,.35)"/>
+                <stop offset="100%" stop-color="rgba(239,68,68,.25)"/>
+              </radialGradient>
+            </defs>
+            <path d="M30 88 Q34 40 60 38 Q86 40 90 88 Q90 106 60 108 Q30 106 30 88Z" fill="url(#sk)" stroke="rgba(15,23,42,.18)" stroke-width="2"/>
+            <path d="M60 18 L70 38 L92 44 L76 58 L80 80 L60 68 L40 80 L44 58 L28 44 L50 38 Z"
+                  fill="rgba(245,158,11,.22)" stroke="rgba(245,158,11,.18)"/>
+          </svg>`;
+      }
+
+      function renderCharacter(level){
+        // pick current evolution stage
+        let stage = EVOS[0];
+        for (const e of EVOS){
+          if (level >= e.level) stage = e;
+        }
+        charName.textContent = stage.name;
+        charDesc.textContent = stage.desc;
+        charStagePill.textContent = stage.title;
+
+        if (stage.key === "egg") charSvg.innerHTML = svgEgg();
+        else if (stage.key === "hatch") charSvg.innerHTML = svgHatch();
+        else if (stage.key === "slime") charSvg.innerHTML = svgSlime();
+        else if (stage.key === "knight") charSvg.innerHTML = svgKnight();
+        else if (stage.key === "dragon") charSvg.innerHTML = svgDragon();
+        else charSvg.innerHTML = svgAncient();
+      }
+
+      // Actions
+      function addHabit(s){
+        const name = (newName.value || "").trim();
+        const color = newColor.value || "#2563EB";
+        const weight = clamp(parseInt(newWeight.value || "1", 10) || 1, 1, 9);
+
+        if (!name){
+          setToast("習慣名を入れてください。", "bad");
+          return;
+        }
+        const habits = getActiveHabits(s);
+        const nextOrder = habits.length ? (habits[habits.length-1].order ?? habits.length) + 1 : 1;
+
+        s.habits.push({
+          id: uid(),
+          name, color, weight,
+          order: nextOrder,
+          archived: false,
+          createdAt: new Date().toISOString()
+        });
+
+        newName.value = "";
+        newWeight.value = "1";
+        setToast(`追加しました：${name}`, "good");
+        save(s);
+        renderAll(s);
+      }
+
+      function moveHabit(s, habitId, dir){
+        const habits = getActiveHabits(s);
+        const idx = habits.findIndex(h=>h.id===habitId);
+        if (idx < 0) return;
+        const j = idx + dir;
+        if (j < 0 || j >= habits.length) return;
+
+        const a = habits[idx], b = habits[j];
+        const ha = s.habits.find(x=>x.id===a.id);
+        const hb = s.habits.find(x=>x.id===b.id);
+        const oa = ha.order ?? idx+1;
+        const ob = hb.order ?? j+1;
+        ha.order = ob;
+        hb.order = oa;
+
+        save(s);
+        renderAll(s);
+      }
+
+      function editHabitPrompt(s, habitId){
+        const h = s.habits.find(x=>x.id===habitId);
+        if (!h) return;
+
+        const newNm = prompt("習慣名を編集", h.name);
+        if (newNm === null) return;
+        const nm = newNm.trim();
+        if (!nm){
+          setToast("空は不可です。", "bad");
+          return;
+        }
+
+        const wStr = prompt("重み（1〜9）", String(h.weight ?? 1));
+        if (wStr === null) return;
+        const w = clamp(parseInt(wStr,10) || 1, 1, 9);
+
+        const cStr = prompt("色（例：#2563EB）", h.color);
+        if (cStr === null) return;
+        const c = cStr.trim().match(/^#([0-9a-fA-F]{6})$/) ? cStr.trim() : h.color;
+
+        h.name = nm;
+        h.weight = w;
+        h.color = c;
+
+        setToast("編集しました。", "good");
+        save(s);
+        renderAll(s);
+      }
+
+      function archiveHabit(s, habitId){
+        const h = s.habits.find(x=>x.id===habitId);
+        if (!h) return;
+        const ok = confirm(`「${h.name}」をアーカイブしますか？（過去ログは残ります）`);
+        if (!ok) return;
+        h.archived = true;
+        setToast("アーカイブしました。", "good");
+        save(s);
+        renderAll(s);
+      }
+
+      function exportData(s){
+        const json = JSON.stringify(s, null, 2);
+        navigator.clipboard?.writeText(json).then(()=>{
+          setToast("データをコピーしました（メモ等に保存できます）。", "good");
+        }).catch(()=>{
+          const blob = new Blob([json], {type:"application/json"});
+          const url = URL.createObjectURL(blob);
+          window.open(url, "_blank");
+          setToast("新規タブにデータを表示しました。保存してください。", "good");
+        });
+      }
+
+      function resetAll(){
+        const ok = confirm("この端末の保存データを初期化します。よろしいですか？");
+        if (!ok) return;
+        localStorage.removeItem(STORAGE_KEY);
+        state = defaultState();
+        save(state);
+        setToast("リセットしました。", "good");
+        renderAll(state);
+      }
+
+      function toggleHabit(s, habitId){
+        const dk = todayKey();
+        const day = ensureDay(s, dk);
+
+        const habits = getActiveHabits(s);
+        const habit = habits.find(h=>h.id===habitId);
+        if (!habit){
+          setToast("この習慣は見つかりません。", "bad");
+          return;
+        }
+
+        const was = !!day.completed[habitId];
+        const delta = was ? -habit.weight : +habit.weight;
+
+        if (was) delete day.completed[habitId];
+        else day.completed[habitId] = true;
+        day.lastTouchedAt = Date.now();
+
+        if (delta > 0){
+          // If boss should spawn (on level), ensure spawn
+          maybeSpawnBoss(s);
+
+          // Boss damage first -> if defeated, grant bonus
+          const bd = applyBossDamage(s, delta);
+          if (bd.defeated){
+            setToast(`BOSS撃破！ボーナスXP +${bd.bonus}`, "gold");
+            addXp(s, bd.bonus, "Boss bonus");
+          }
+
+          addXp(s, delta, habit.name);
+
+        } else {
+          // rollback xp and (optional) boss hp restore for integrity
+          s.player.totalXp = Math.max(0, s.player.totalXp + delta);
+          s.player.xpInLevel = Math.max(0, s.player.xpInLevel + delta);
+
+          if (s.player.activeBoss && s.player.activeBoss.hp > 0){
+            s.player.activeBoss.hp = Math.min(s.player.activeBoss.maxHp, s.player.activeBoss.hp + Math.abs(delta));
+          }
+        }
+
+        save(s);
+        renderAll(s);
+      }
+
+      // Heatmap
+      function heatColor(ratio){
+        // greenish gradient for completion ratio
+        const a = clamp(ratio,0,1);
+        return `rgba(16,185,129, ${0.10 + 0.78*a})`;
+      }
+      function renderHeatmap(s){
+        heatGrid.innerHTML = "";
+        const end = startOfDay(new Date());
+        const start = new Date(end.getTime() - 364*dayMs);
+
+        const padStart = new Date(start.getTime());
+        const dow = padStart.getDay(); // 0=Sun
+        padStart.setDate(padStart.getDate() - dow);
+
+        const totalDays = 53 * 7;
+        for (let i=0;i<totalDays;i++){
+          const d = new Date(padStart.getTime() + i*dayMs);
+          const dk = keyOf(d);
+
+          const cell = document.createElement("div");
+          cell.className="cell";
+          cell.title = dk;
+
+          if (d >= start && d <= end){
+            const ratio = completionRatio(s, dk);
+            if (ratio > 0.001){
+              cell.style.background = heatColor(ratio);
+              cell.style.borderColor = "rgba(15,23,42,.10)";
+            }
+          } else {
+            cell.style.opacity = "0.22";
+          }
+          heatGrid.appendChild(cell);
+        }
+
+        leg0.style.background = heatColor(0.10);
+        leg1.style.background = heatColor(0.35);
+        leg2.style.background = heatColor(0.65);
+        leg3.style.background = heatColor(0.95);
+      }
+
+      // Rendering
+      function renderToday(s){
+        // Ensure boss spawn if at boss level
+        maybeSpawnBoss(s);
+
+        const p = s.player;
+        const habits = getActiveHabits(s);
+        const W = todayMaxXp(s);
+        const earned = todayEarnedXp(s);
+
+        todayDate.textContent = fmtDate(new Date());
+        habitCount.textContent = `${habits.length} habits / Max XP ${W}`;
+
+        levelValue.textContent = String(p.level);
+
+        // set title from current evo stage title
+        let stage = EVOS[0];
+        for (const e of EVOS){ if (p.level >= e.level) stage = e; }
+        levelTitle.textContent = stage.title;
+
+        const coef = xpCoef(p.level);
+        levelCoefEl.textContent = `必要XP係数：×${coef.toFixed(1)}`;
+
+        renderCharacter(p.level);
+
+        const th = threshold(s);
+        const pct = Math.round((p.xpInLevel / th) * 100);
+        levelFill.style.width = `${clamp(pct,0,100)}%`;
+        levelPct.textContent = `${clamp(pct,0,100)}%`;
+
+        const leftTo = Math.max(0, th - p.xpInLevel);
+        toNext.textContent = `次Lvまで：${leftTo}`;
+        toNextNum.textContent = String(leftTo);
+
+        todayXp.textContent = `${earned} / ${W}`;
+
+        const gs = computeGlobalStreak(s);
+        globalStreak.textContent = `${gs}日`;
+
+        if (habits.length === 0){
+          statusText.textContent = "READY";
+          todayNote.textContent = "Habitsタブで習慣を追加すると開始できます。";
+        } else if (earned >= W && W > 0){
+          statusText.textContent = "FULL";
+          todayNote.textContent = "今日のゲージ満タン！この調子。";
+        } else {
+          statusText.textContent = "PROGRESS";
+          todayNote.textContent = "タップで完了。重みの大きい習慣ほどゲージが伸びる。";
+        }
+
+        // Boss section: show next boss countdown or active fight
+        const activeBoss = p.activeBoss;
+        const nextBoss = nextBossForLevel(p.level);
+
+        // If boss active -> fight UI
+        if (activeBoss && activeBoss.hp > 0){
+          bossFightArea.style.display = "block";
+          bossQ.style.display = "none";
+          bossRightPill.textContent = "BOSS FIGHT";
+
+          bossTitle.textContent = `BOSS：${activeBoss.name}（Lv${activeBoss.level}）`;
+          bossSub.textContent = "習慣完了（重み）でダメージ。討伐でボーナスXP。";
+
+          bossHpText.textContent = `HP ${activeBoss.hp} / ${activeBoss.maxHp}`;
+          const defeatedPct = Math.round((1 - activeBoss.hp / activeBoss.maxHp) * 100);
+          bossFill.style.width = `${clamp(defeatedPct,0,100)}%`;
+          bossHint.textContent = "ダメージ：完了した習慣の重み";
+          bossStatus.textContent = "FIGHT!";
+          bossReward.textContent = `討伐報酬：+${bossRewardXp(activeBoss)}XP`;
+
+          // thumb revealed while fighting (but still “boss”)
+          bossThumbSvg.innerHTML = svgBossSilhouette(activeBoss.key);
+        } else {
+          bossFightArea.style.display = "none";
+          bossRightPill.textContent = "NEXT BOSS";
+          bossQ.style.display = "block";
+
+          // next boss info (or all cleared)
+          if (nextBoss){
+            const lvLeft = Math.max(0, nextBoss.level - p.level);
+            const title = isBossDefeated(s, nextBoss.key) ? `BOSS：${nextBoss.name}` : `BOSS：???（Lv${nextBoss.level}）`;
+            bossTitle.textContent = title;
+
+            if (isBossDefeated(s, nextBoss.key)){
+              bossSub.textContent = `このボスは討伐済み。次のボスへ進もう。`;
+              bossThumbSvg.innerHTML = svgBossRevealed(nextBoss.key);
+              bossQ.style.display = "none";
+            } else {
+              bossSub.textContent = `次のボスまで：あと ${lvLeft} Lv（討伐で全貌解放）`;
+              bossThumbSvg.innerHTML = svgBossSilhouette(nextBoss.key);
+              bossQ.textContent = "?";
+              bossQ.style.display = "block";
+            }
+          } else {
+            bossTitle.textContent = "BOSS：ALL CLEARED";
+            bossSub.textContent = "全ボス討伐済み。あなたは伝説。";
+            bossThumbSvg.innerHTML = svgAncient();
+            bossQ.style.display = "none";
+          }
+        }
+
+        // habits list
+        habitList.innerHTML = "";
+        if (habits.length === 0){
+          const div = document.createElement("div");
+          div.className = "small";
+          div.textContent = "Habitsタブで習慣を追加してください。";
+          habitList.appendChild(div);
+          return;
+        }
+
+        const dk = todayKey();
+        for (const h of habits){
+          const done = isCompleted(s, dk, h.id);
+          const el = document.createElement("div");
+          el.className = "habit" + (done ? " done" : "");
+
+          const left = document.createElement("div");
+          left.className = "habitLeft";
+
+          const dot = document.createElement("div");
+          dot.className = "dot";
+          dot.style.background = h.color;
+
+          const textWrap = document.createElement("div");
+          textWrap.style.minWidth = "0";
+
+          const name = document.createElement("div");
+          name.className = "habitName";
+          name.textContent = h.name;
+
+          const sub = document.createElement("div");
+          sub.className = "habitSub";
+          const streak = computeHabitStreak(s, h.id);
+          sub.textContent = `XP ${h.weight} / streak ${streak}日`;
+
+          textWrap.appendChild(name);
+          textWrap.appendChild(sub);
+
+          left.appendChild(dot);
+          left.appendChild(textWrap);
+
+          const right = document.createElement("div");
+          right.className = "habitRight";
+
+          const pill = document.createElement("div");
+          pill.className = "pill";
+          pill.textContent = `+${h.weight}`;
+
+          const check = document.createElement("div");
+          check.className = "check";
+          check.textContent = done ? "✓" : "";
+
+          right.appendChild(pill);
+          right.appendChild(check);
+
+          el.appendChild(left);
+          el.appendChild(right);
+
+          el.addEventListener("click", ()=> toggleHabit(s, h.id));
+          habitList.appendChild(el);
+        }
+      }
+
+      function renderHabits(s){
+        const habits = getActiveHabits(s);
+        habList.innerHTML = "";
+        if (habits.length === 0){
+          const d = document.createElement("div");
+          d.className = "small";
+          d.textContent = "習慣がありません。上で追加してください。";
+          habList.appendChild(d);
+          return;
+        }
+
+        for (let idx=0; idx<habits.length; idx++){
+          const h = habits[idx];
+
+          const item = document.createElement("div");
+          item.className = "habItem";
+
+          const left = document.createElement("div");
+          left.className = "habItemLeft";
+          const dot = document.createElement("div");
+          dot.className = "dot";
+          dot.style.background = h.color;
+
+          const nm = document.createElement("div");
+          nm.style.fontWeight="1000";
+          nm.style.maxWidth = "52vw";
+          nm.style.whiteSpace = "nowrap";
+          nm.style.overflow = "hidden";
+          nm.style.textOverflow = "ellipsis";
+          nm.textContent = h.name;
+
+          const weight = document.createElement("div");
+          weight.className = "badge";
+          weight.textContent = `XP ${h.weight}`;
+
+          left.appendChild(dot);
+          left.appendChild(nm);
+          left.appendChild(weight);
+
+          const controls = document.createElement("div");
+          controls.className = "habControls";
+
+          const up = document.createElement("button");
+          up.className = "miniBtn blue";
+          up.textContent = "↑";
+          up.disabled = idx === 0;
+          up.addEventListener("click", () => moveHabit(s, h.id, -1));
+
+          const down = document.createElement("button");
+          down.className = "miniBtn blue";
+          down.textContent = "↓";
+          down.disabled = idx === habits.length - 1;
+          down.addEventListener("click", () => moveHabit(s, h.id, +1));
+
+          const edit = document.createElement("button");
+          edit.className = "miniBtn gold";
+          edit.textContent = "編集";
+          edit.addEventListener("click", () => editHabitPrompt(s, h.id));
+
+          const arc = document.createElement("button");
+          arc.className = "miniBtn bad";
+          arc.textContent = "アーカイブ";
+          arc.addEventListener("click", () => archiveHabit(s, h.id));
+
+          controls.appendChild(up);
+          controls.appendChild(down);
+          controls.appendChild(edit);
+          controls.appendChild(arc);
+
+          item.appendChild(left);
+          item.appendChild(controls);
+
+          habList.appendChild(item);
+        }
+      }
+
+      function renderStats(s){
+        const p = s.player;
+        statsSummary.textContent = `Lv ${p.level} / XP ${p.xpInLevel}/${threshold(s)} / Boss defeated ${p.defeatedBossKeys.length}/${BOSSES.length}`;
+
+        const habits = getActiveHabits(s);
+        statList.innerHTML = "";
+        if (habits.length === 0){
+          const d = document.createElement("div");
+          d.className = "small";
+          d.textContent = "習慣がありません。Habitsで追加してください。";
+          statList.appendChild(d);
+        } else {
+          for (const h of habits){
+            const item = document.createElement("div");
+            item.className = "statItem";
+
+            const left = document.createElement("div");
+            left.style.display="flex";
+            left.style.alignItems="center";
+            left.style.gap="10px";
+
+            const dot = document.createElement("div");
+            dot.className="dot";
+            dot.style.background = h.color;
+
+            const nm = document.createElement("div");
+            nm.style.fontWeight="1000";
+            nm.textContent = h.name;
+
+            left.appendChild(dot);
+            left.appendChild(nm);
+
+            const nums = document.createElement("div");
+            nums.className = "statNums";
+            const streak = computeHabitStreak(s, h.id);
+            const total = computeHabitTotal(s, h.id);
+
+            const b1 = document.createElement("div");
+            b1.className="badge";
+            b1.textContent = `streak ${streak}日`;
+
+            const b2 = document.createElement("div");
+            b2.className="badge";
+            b2.textContent = `total ${total}日`;
+
+            nums.appendChild(b1);
+            nums.appendChild(b2);
+
+            item.appendChild(left);
+            item.appendChild(nums);
+            statList.appendChild(item);
+          }
+        }
+
+        renderHeatmap(s);
+      }
+
+      function renderCollection(s){
+        // Boss collection
+        bossCollection.innerHTML = "";
+        for (const b of BOSSES){
+          const defeated = isBossDefeated(s, b.key);
+
+          const item = document.createElement("div");
+          item.className = "collectItem";
+
+          const left = document.createElement("div");
+          left.className = "collectLeft";
+
+          const thumb = document.createElement("div");
+          thumb.className = "thumb";
+          const svgWrap = document.createElement("div");
+          svgWrap.innerHTML = defeated ? svgBossRevealed(b.key) : svgBossSilhouette(b.key);
+          thumb.appendChild(svgWrap);
+
+          if (!defeated){
+            const qm = document.createElement("div");
+            qm.className = "qmark";
+            qm.textContent = "?";
+            thumb.appendChild(qm);
+          }
+
+          const text = document.createElement("div");
+          text.className = "collectText";
+
+          const title = document.createElement("div");
+          title.className = "collectTitle";
+          title.textContent = defeated ? `${b.name}` : `???（Lv${b.level}）`;
+
+          const sub = document.createElement("div");
+          sub.className = "collectSub";
+          sub.textContent = defeated ? b.desc : `条件：Lv${b.level}で出現 → 討伐で解放`;
+
+          text.appendChild(title);
+          text.appendChild(sub);
+
+          left.appendChild(thumb);
+          left.appendChild(text);
+
+          const right = document.createElement("div");
+          right.className = "pill";
+          right.textContent = defeated ? "DEFEATED" : "LOCKED";
+
+          item.appendChild(left);
+          item.appendChild(right);
+
+          bossCollection.appendChild(item);
+        }
+
+        // Evolution collection
+        evoCollection.innerHTML = "";
+        for (const e of EVOS){
+          const unlocked = s.player.level >= e.level;
+
+          const item = document.createElement("div");
+          item.className = "collectItem";
+
+          const left = document.createElement("div");
+          left.className = "collectLeft";
+
+          const thumb = document.createElement("div");
+          thumb.className = "thumb";
+
+          const svgWrap = document.createElement("div");
+          if (unlocked){
+            if (e.key === "egg") svgWrap.innerHTML = svgEgg();
+            else if (e.key === "hatch") svgWrap.innerHTML = svgHatch();
+            else if (e.key === "slime") svgWrap.innerHTML = svgSlime();
+            else if (e.key === "knight") svgWrap.innerHTML = svgKnight();
+            else if (e.key === "dragon") svgWrap.innerHTML = svgDragon();
+            else svgWrap.innerHTML = svgAncient();
+          } else {
+            // silhouette of the evo (use boss silhouette style for simplicity)
+            const sil = "rgba(15,23,42,.70)";
+            svgWrap.innerHTML = `
+              <svg width="70" height="70" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="60" cy="60" r="34" fill="${sil}"/>
+              </svg>`;
+            const qm = document.createElement("div");
+            qm.className = "qmark";
+            qm.textContent = "?";
+            thumb.appendChild(qm);
+          }
+          thumb.appendChild(svgWrap);
+
+          const text = document.createElement("div");
+          text.className = "collectText";
+
+          const title = document.createElement("div");
+          title.className = "collectTitle";
+          title.textContent = unlocked ? `${e.name}` : `???（Lv${e.level}）`;
+
+          const sub = document.createElement("div");
+          sub.className = "collectSub";
+          sub.textContent = unlocked ? e.desc : `条件：Lv${e.level}で解放`;
+
+          text.appendChild(title);
+          text.appendChild(sub);
+
+          left.appendChild(thumb);
+          left.appendChild(text);
+
+          const right = document.createElement("div");
+          right.className = "pill";
+          right.textContent = unlocked ? "UNLOCKED" : "LOCKED";
+
+          item.appendChild(left);
+          item.appendChild(right);
+
+          evoCollection.appendChild(item);
+        }
+      }
+
+      function renderAll(s){
+        renderToday(s);
+        renderHabits(s);
+        renderStats(s);
+        renderCollection(s);
+      }
+
+      // Tabs
+      function setTab(which){
+        for (const b of [tabToday, tabHabits, tabStats, tabCollection]) b.classList.remove("active");
+        for (const p of [pageToday, pageHabits, pageStats, pageCollection]) p.classList.remove("active");
+
+        if (which === "today"){ tabToday.classList.add("active"); pageToday.classList.add("active"); }
+        else if (which === "habits"){ tabHabits.classList.add("active"); pageHabits.classList.add("active"); }
+        else if (which === "stats"){ tabStats.classList.add("active"); pageStats.classList.add("active"); }
+        else { tabCollection.classList.add("active"); pageCollection.classList.add("active"); }
+      }
+
+      // init
+      let state = load();
+      // spawn boss if needed (in case user starts exactly at boss level via import)
+      maybeSpawnBoss(state);
+      renderAll(state);
+
+      // Events
+      tabToday.addEventListener("click", ()=> setTab("today"));
+      tabHabits.addEventListener("click", ()=> setTab("habits"));
+      tabStats.addEventListener("click", ()=> setTab("stats"));
+      tabCollection.addEventListener("click", ()=> setTab("collection"));
+
+      addHabitBtn.addEventListener("click", ()=>{
+        state = load();
+        addHabit(state);
+      });
+
+      exportBtn.addEventListener("click", ()=>{
+        state = load();
+        exportData(state);
+      });
+
+      resetBtn.addEventListener("click", ()=>{
+        state = load();
+        resetAll();
+      });
+
+      // Re-render every minute
+      setInterval(()=>{
+        state = load();
+        renderAll(state);
+      }, 60_000);
+    })();
+  </script>
+</body>
+</html>
