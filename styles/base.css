@@ -1,0 +1,84 @@
+:root {
+  --bg: #f6f8fc;
+  --surface: #ffffff;
+  --surface-soft: #f9fbff;
+  --text: #13233f;
+  --muted: #5f6f8f;
+  --line: #dbe3f1;
+  --primary: #2a67f6;
+  --primary-soft: #deebff;
+  --gold: #f6b93b;
+  --emerald: #13b47a;
+  --danger: #ef5350;
+  --danger-soft: #ffe3e1;
+  --shadow: 0 10px 28px rgba(33, 56, 108, 0.08);
+  --shadow-soft: 0 4px 12px rgba(33, 56, 108, 0.07);
+  --radius: 18px;
+  --radius-sm: 14px;
+  --shell: 980px;
+  --tabbar-height: 74px;
+  --font: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans JP", sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  color: var(--text);
+  background:
+    radial-gradient(1400px 700px at 10% 0%, rgba(42, 103, 246, 0.18), transparent 58%),
+    radial-gradient(1000px 700px at 100% 0%, rgba(246, 185, 59, 0.14), transparent 58%),
+    radial-gradient(1100px 800px at 0% 100%, rgba(19, 180, 122, 0.10), transparent 58%),
+    var(--bg);
+}
+button, input, select, textarea {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+}
+.hidden {
+  display: none !important;
+}
+.shell {
+  width: min(var(--shell), calc(100% - 24px));
+  margin-inline: auto;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.inset-card {
+  background: linear-gradient(180deg, rgba(255,255,255,0.92), rgba(245,249,255,0.92));
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-soft);
+}
+.eyebrow {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.soft-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.helper-text,
+.heatmap-caption {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}

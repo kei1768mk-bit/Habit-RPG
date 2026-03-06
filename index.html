@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Habit RPG</title>
+  <link rel="stylesheet" href="./styles/base.css" />
+  <link rel="stylesheet" href="./styles/layout.css" />
+  <link rel="stylesheet" href="./styles/components.css" />
+  <link rel="stylesheet" href="./styles/theme-light-rpg.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="topbar shell">
+      <div class="app-title">
+        <h1>Habit RPG</h1>
+        <p>継続を育成ゲームに変えるフェニックス育成記</p>
+      </div>
+      <div class="topbar-actions">
+        <button id="exportButton" class="ghost-button">書き出し</button>
+        <button id="resetButton" class="ghost-button danger">リセット</button>
+      </div>
+    </header>
+
+    <main class="page-container shell">
+      <section id="page-today" class="page active">
+        <section class="hero-section card">
+          <div class="hero-main">
+            <div class="hero-character card inset-card">
+              <div class="placeholder-hero" id="currentCharacterVisual"></div>
+            </div>
+            <div class="hero-status card inset-card">
+              <div class="level-block">
+                <div class="eyebrow">LEVEL</div>
+                <div class="level-value" id="currentLevel">1</div>
+                <div class="rank-name" id="currentFormName">Sacred Egg</div>
+                <div class="attribute-row">
+                  <span class="attribute-badge" id="currentAttribute">Unawakened</span>
+                  <span class="soft-pill" id="nextEvolutionText">次の進化まで あと4Lv</span>
+                </div>
+              </div>
+              <div class="hero-subtext" id="currentFormDesc">小さな一歩が、やがて進化になる。</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="progress-section card">
+          <div class="section-title-row">
+            <h2>今日の進捗</h2>
+            <span class="soft-pill" id="todayDateLabel">2026/03/07</span>
+          </div>
+          <div class="xp-progress-block">
+            <div class="progress-header">
+              <span id="todayXpText">XP 0 / 0</span>
+              <span id="todayCompletionText">達成率 0%</span>
+            </div>
+            <div class="progress-bar"><div id="todayProgressFill" class="progress-fill"></div></div>
+          </div>
+          <div class="progress-stats-grid">
+            <div class="stat-card"><div class="label">次Lvまで</div><div class="value" id="toNextLevel">0</div></div>
+            <div class="stat-card"><div class="label">全体ストリーク</div><div class="value" id="globalStreakText">0日</div></div>
+            <div class="stat-card"><div class="label">必要係数</div><div class="value" id="levelFactorText">×0.3</div></div>
+            <div class="stat-card"><div class="label">Skill Points</div><div class="value" id="skillPointText">0</div></div>
+          </div>
+        </section>
+
+        <section class="daily-quests-section card">
+          <div class="section-title-row">
+            <h2>Daily Quests</h2>
+            <span class="soft-pill">毎日3つ</span>
+          </div>
+          <div id="dailyQuestList" class="quest-list"></div>
+        </section>
+
+        <section class="today-habits-section card">
+          <div class="section-title-row">
+            <h2>今日の習慣</h2>
+            <span class="soft-pill" id="habitCountText">0 habits</span>
+          </div>
+          <div id="todayHabitList" class="habit-list"></div>
+        </section>
+
+        <section class="boss-section card">
+          <div class="section-title-row">
+            <h2>Next Boss</h2>
+            <span class="soft-pill" id="bossStatusPill">NEXT</span>
+          </div>
+          <div class="boss-preview">
+            <div class="boss-image placeholder-boss" id="bossVisual"></div>
+            <div class="boss-info">
+              <div class="boss-name" id="bossNameText">???</div>
+              <div class="boss-desc" id="bossDescText">次のボスまで：あと 0 Lv</div>
+              <div class="boss-reward" id="bossRewardText">討伐報酬：+0 XP</div>
+            </div>
+          </div>
+          <div id="bossFightArea" class="boss-fight-area hidden">
+            <div class="boss-hp-header">
+              <span id="bossHpText">HP 0 / 0</span>
+              <span id="bossFightState">FIGHT!</span>
+            </div>
+            <div class="progress-bar danger"><div id="bossHpFill" class="progress-fill danger"></div></div>
+          </div>
+        </section>
+
+        <section class="next-unlock-section card">
+          <div class="section-title-row">
+            <h2>次の解放</h2>
+          </div>
+          <div id="nextUnlockList" class="unlock-list"></div>
+        </section>
+      </section>
+
+      <section id="page-habits" class="page">
+        <section class="habit-form-section card">
+          <div class="section-title-row"><h2>習慣の追加</h2></div>
+          <form id="habitForm" class="habit-form">
+            <div class="form-group">
+              <label for="habitNameInput">習慣名</label>
+              <input id="habitNameInput" type="text" placeholder="例：筋トレ / 早起き / 読書" />
+            </div>
+            <div class="form-group compact">
+              <label for="habitColorInput">色</label>
+              <input id="habitColorInput" type="color" value="#ef4444" />
+            </div>
+            <div class="form-group compact">
+              <label for="habitWeightInput">重み（XP）</label>
+              <input id="habitWeightInput" type="number" min="1" max="9" step="1" value="1" />
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="primary-button">追加</button>
+            </div>
+          </form>
+          <p class="helper-text">削除ではなくアーカイブにして、過去ログを保護します。</p>
+        </section>
+
+        <section class="habit-manage-section card">
+          <div class="section-title-row"><h2>習慣一覧</h2></div>
+          <div id="habitManageList" class="habit-manage-list"></div>
+        </section>
+      </section>
+
+      <section id="page-stats" class="page">
+        <section class="stats-summary-section card">
+          <div class="section-title-row"><h2>統計</h2></div>
+          <div class="summary-grid" id="statsSummaryGrid"></div>
+        </section>
+
+        <section class="heatmap-section card">
+          <div class="section-title-row">
+            <h2>ヒートマップ</h2>
+            <button id="heatmapMoreButton" class="ghost-button">もっと見る</button>
+          </div>
+          <div class="heatmap-caption">左端が開始日です。初期表示は3週間。</div>
+          <div class="heatmap-wrapper">
+            <div id="heatmapGrid" class="heatmap-grid"></div>
+          </div>
+        </section>
+
+        <section class="habit-stats-section card">
+          <div class="section-title-row"><h2>習慣ごとの統計</h2></div>
+          <div id="habitStatList" class="habit-stat-list"></div>
+        </section>
+      </section>
+
+      <section id="page-collection" class="page">
+        <section class="evolution-collection-section card">
+          <div class="section-title-row"><h2>Evolution</h2></div>
+          <div id="evolutionCollectionGrid" class="collection-grid"></div>
+        </section>
+
+        <section class="boss-collection-section card">
+          <div class="section-title-row"><h2>Boss Bestiary</h2></div>
+          <div id="bossCollectionGrid" class="collection-grid"></div>
+        </section>
+
+        <section class="skills-section card">
+          <div class="section-title-row">
+            <h2>Skills</h2>
+            <span class="soft-pill" id="skillPointTextCollection">SP 0</span>
+          </div>
+          <div id="skillList" class="skill-list"></div>
+        </section>
+      </section>
+    </main>
+
+    <nav class="bottom-tabbar">
+      <button class="tab-button active" data-tab="today">Today</button>
+      <button class="tab-button" data-tab="habits">Habits</button>
+      <button class="tab-button" data-tab="stats">Stats</button>
+      <button class="tab-button" data-tab="collection">Collection</button>
+    </nav>
+  </div>
+
+  <script type="module" src="./scripts/app.js"></script>
+</body>
+</html>

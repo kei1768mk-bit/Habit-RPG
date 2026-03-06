@@ -1,0 +1,113 @@
+#app {
+  min-height: 100%;
+  padding-bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom));
+}
+.topbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 0 8px;
+}
+.topbar-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.app-title h1 {
+  margin: 0;
+  font-size: 20px;
+}
+.app-title p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.page-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 20px;
+}
+.page {
+  display: none;
+  flex-direction: column;
+  gap: 12px;
+}
+.page.active {
+  display: flex;
+}
+.hero-section,
+.progress-section,
+.daily-quests-section,
+.today-habits-section,
+.boss-section,
+.next-unlock-section,
+.habit-form-section,
+.habit-manage-section,
+.stats-summary-section,
+.heatmap-section,
+.habit-stats-section,
+.evolution-collection-section,
+.boss-collection-section,
+.skills-section {
+  padding: 14px;
+}
+.hero-main {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 12px;
+}
+.hero-character,
+.hero-status {
+  padding: 14px;
+}
+.progress-stats-grid,
+.summary-grid,
+.collection-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.form-actions {
+  display: flex;
+  gap: 10px;
+}
+.habit-form {
+  display: grid;
+  grid-template-columns: 1fr 140px 140px;
+  gap: 10px;
+  align-items: end;
+}
+.bottom-tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  background: rgba(246, 248, 252, 0.92);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 760px) {
+  .topbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .hero-main,
+  .progress-stats-grid,
+  .summary-grid,
+  .collection-grid,
+  .habit-form {
+    grid-template-columns: 1fr;
+  }
+  .topbar-actions {
+    width: 100%;
+  }
+  .topbar-actions > * {
+    flex: 1 1 auto;
+  }
+}

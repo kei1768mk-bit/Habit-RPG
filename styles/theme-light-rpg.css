@@ -1,0 +1,17 @@
+.attribute-badge.flame { background: linear-gradient(180deg, #ff8f5b, #ef5350); }
+.attribute-badge.storm { background: linear-gradient(180deg, #6b8cff, #5a55ff); }
+.attribute-badge.frost { background: linear-gradient(180deg, #62d6ff, #4da8ff); }
+.attribute-badge.unawakened { background: linear-gradient(180deg, #97a8c7, #7283a7); }
+.placeholder-hero[data-form="egg"]::before,
+.placeholder-thumb[data-form="egg"]::before { content: "Sacred Egg"; }
+.placeholder-hero[data-form="ember"]::before,
+.placeholder-thumb[data-form="ember"]::before { content: "Ember Bird"; }
+.placeholder-hero[data-form="hawk"]::before,
+.placeholder-thumb[data-form="hawk"]::before { content: "Fire Hawk"; }
+.placeholder-hero[data-form="blazing"]::before,
+.placeholder-thumb[data-form="blazing"]::before { content: "Blazing Phoenix"; }
+.placeholder-hero[data-form="solar"]::before,
+.placeholder-thumb[data-form="solar"]::before { content: "Solar Phoenix"; }
+.placeholder-hero[data-form="eternal"]::before,
+.placeholder-thumb[data-form="eternal"]::before { content: "Eternal Phoenix"; }
+.placeholder-boss::before { content: attr(data-label); }
