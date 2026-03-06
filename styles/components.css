@@ -406,3 +406,77 @@ h2 {
     justify-content: flex-start;
   }
 }
+/* 追加した部分 */
+.phoenix-character {
+  width: 220px;
+  height: 220px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto;
+  animation: floatPhoenix 3s ease-in-out infinite;
+}
+
+@keyframes floatPhoenix {
+  0% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-10px) scale(1.03);
+  }
+  100% {
+    transform: translateY(0px) scale(1);
+  }
+}
+
+.phoenix-character.flame {
+  filter: drop-shadow(0 0 15px #ff6a00);
+}
+
+.phoenix-character.storm {
+  filter: drop-shadow(0 0 15px #3aa0ff);
+}
+
+.phoenix-character.frost {
+  filter: drop-shadow(0 0 15px #8be4ff);
+}
+
+.collection-thumb {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 16px;
+  background: rgba(255,255,255,0.04);
+  flex-shrink: 0;
+}
+
+.collection-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.collection-image.silhouette {
+  filter: brightness(0);
+  opacity: 0.88;
+}
+
+.collection-question {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  font-size: 18px;
+  font-weight: 700;
+  color: white;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+  pointer-events: none;
+}
+
+.fallback-text {
+  font-size: 12px;
+  color: #999;
+}

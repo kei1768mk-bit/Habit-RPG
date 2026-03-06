@@ -1,6 +1,6 @@
 import { HEATMAP_STEPS, progressFactor } from '../data/config.js';
 import { SKILLS } from '../data/skills.js';
-import { bossCards, evolutionCards, attributeSummary } from './collection.js';
+import { bossCards, evolutionCards, attributeEvolutionCards, attributeSummary } from './collection.js';
 import {
   activeBoss,
   activeHabits,
@@ -20,6 +20,58 @@ import { formatDate, percent } from './utils.js';
 
 function attributeClass(key) {
   return ['flame', 'storm', 'frost'].includes(key) ? key : 'unawakened';
+}
+
+/* =========================
+   Phoenix image mapping
+========================= */
+const phoenixImages = {
+  egg: 'assets/characters/phoenix/sacred_egg.png',
+  ember: 'assets/characters/phoenix/ember_bird.png',
+  hawk: 'assets/characters/phoenix/fire_hawk.png',
+  blazing: 'assets/characters/phoenix/blazing_phoenix.png',
+  solar: 'assets/characters/phoenix/solar_phoenix.png',
+  eternal: 'assets/characters/phoenix/eternal_phoenix.png',
+  flame: 'assets/characters/phoenix/flame_phoenix.png',
+  storm: 'assets/characters/phoenix/storm_phoenix.png',
+  frost: 'assets/characters/phoenix/frost_phoenix.png',
+};
+
+function getPhoenixStage(level, attribute) {
+  if (level < 3) return phoenixImages.egg;
+  if (level < 6) return phoenixImages.ember;
+  if (level < 10) return phoenixImages.hawk;
+  if (level < 15) return phoenixImages.blazing;
+  if (level < 20) return phoenixImages.solar;
+  if (level < 25) return phoenixImages.eternal;
+
+  if (attribute === 'flame') return phoenixImages.flame;
+  if (attribute === 'storm') return phoenixImages.storm;
+  if (attribute === 'frost') return phoenixImages.frost;
+
+  return phoenixImages.eternal;
+}
+
+function renderHeroCharacter(state, dom) {
+  const target = dom.currentCharacterVisual;
+  if (!target) return;
+
+  const attribute = attributeSummary(state);
+  const imagePath = getPhoenixStage(state.player.level, attribute.key);
+
+  let auraClass = '';
+  if (attribute.key === 'flame') auraClass = 'flame';
+  if (attribute.key === 'storm') auraClass = 'storm';
+  if (attribute.key === 'frost') auraClass = 'frost';
+
+  target.innerHTML = `
+    <img
+      src="${imagePath}"
+      class="phoenix-character ${auraClass}"
+      alt="Phoenix Character"
+      onerror="this.style.display='none'; this.parentElement.textContent='画像が見つかりません';"
+    >
+  `;
 }
 
 function heatColor(rate) {
@@ -44,11 +96,15 @@ export function renderToast(dom, message = '') {
 
 function renderTabs(dom, activeTab) {
   for (const page of dom.pages) page.classList.remove('active');
-  for (const button of dom.tabButtons) button.classList.toggle('active', button.dataset.tab === activeTab);
+  for (const button of dom.tabButtons) {
+    button.classList.toggle('active', button.dataset.tab === activeTab);
+  }
   dom.pageMap[activeTab].classList.add('active');
 }
 
 function renderToday(state, dom, actions) {
+  renderHeroCharacter(state, dom);
+
   const evo = getEvolutionForLevel(state.player.level);
   const nextEvo = nextEvolution(state.player.level);
   const maxXp = currentMaxXp(state);
@@ -59,13 +115,14 @@ function renderToday(state, dom, actions) {
   dom.currentLevel.textContent = state.player.level;
   dom.currentFormName.textContent = evo.name;
   dom.currentFormDesc.textContent = evo.description;
-  dom.currentCharacterVisual.dataset.form = evo.key;
-  dom.currentCharacterVisual.textContent = `画像準備中\n${evo.name}`;
 
   const attribute = attributeSummary(state);
   dom.currentAttribute.textContent = attribute.name;
   dom.currentAttribute.className = `attribute-badge ${attributeClass(attribute.key)}`;
-  dom.nextEvolutionText.textContent = nextEvo ? `次の進化まで あと${nextEvo.level - state.player.level}Lv` : '最終進化済み';
+
+  dom.nextEvolutionText.textContent = nextEvo
+    ? `次の進化まで あと${nextEvo.level - state.player.level}Lv`
+    : '最終進化済み';
 
   dom.todayDateLabel.textContent = formatDate(new Date());
   dom.todayXpText.textContent = `XP ${earnedXp} / ${maxXp}`;
@@ -78,6 +135,7 @@ function renderToday(state, dom, actions) {
   dom.skillPointTextCollection.textContent = `SP ${state.player.skillPoints}`;
   dom.habitCountText.textContent = `${activeHabits(state).length} habits / Max XP ${maxXp}`;
 
+  /* Daily Quests */
   const quests = questDefinitions(state);
   dom.dailyQuestList.innerHTML = '';
   for (const quest of quests) {
@@ -86,22 +144,34 @@ function renderToday(state, dom, actions) {
     item.className = 'quest-item';
     item.innerHTML = `
       <div class="quest-left">
-        <div class="quest-check ${quest.done || claimed ? 'done' : ''}">${quest.done || claimed ? '✓' : ''}</div>
+        <div class="quest-check ${quest.done || claimed ? 'done' : ''}">
+          ${quest.done || claimed ? '✓' : ''}
+        </div>
         <div class="quest-meta">
           <div class="quest-title">${quest.title}</div>
           <div class="quest-desc">${quest.description}</div>
         </div>
       </div>
-      <div class="quest-reward">${claimed ? 'CLAIMED' : quest.rewardType === 'xp' ? `+${quest.rewardValue} XP` : `+${quest.rewardValue} SP`}</div>
+      <div class="quest-reward">
+        ${
+          claimed
+            ? 'CLAIMED'
+            : quest.rewardType === 'xp'
+              ? `+${quest.rewardValue} XP`
+              : `+${quest.rewardValue} SP`
+        }
+      </div>
     `;
     dom.dailyQuestList.appendChild(item);
   }
 
+  /* Today habits */
   dom.todayHabitList.innerHTML = '';
   const habits = activeHabits(state);
   if (!habits.length) {
     dom.todayHabitList.innerHTML = '<div class="helper-text">Habitsタブで習慣を追加してください。</div>';
   }
+
   for (const habit of habits) {
     const done = !!state.dailyLogs[actions.todayKey]?.completedHabitIds?.[habit.id];
     const card = document.createElement('button');
@@ -123,8 +193,10 @@ function renderToday(state, dom, actions) {
     dom.todayHabitList.appendChild(card);
   }
 
+  /* Boss */
   const boss = activeBoss(state);
   const upcomingBoss = nextBoss(state);
+
   if (boss) {
     dom.bossStatusPill.textContent = 'BOSS FIGHT';
     dom.bossVisual.dataset.label = boss.name;
@@ -154,11 +226,15 @@ function renderToday(state, dom, actions) {
     dom.bossFightArea.classList.add('hidden');
   }
 
+  /* Next unlock */
   const unlocks = [];
   if (nextEvo) unlocks.push(`次の進化：${nextEvo.name}（Lv${nextEvo.level}）`);
   if (upcomingBoss) unlocks.push(`次のボス：${upcomingBoss.name}（Lv${upcomingBoss.level}）`);
   unlocks.push(`次のスキル強化：Skill Point ${state.player.skillPoints > 0 ? '使用可能' : '不足'}`);
-  dom.nextUnlockList.innerHTML = unlocks.map(text => `<div class="unlock-item">${text}</div>`).join('');
+
+  dom.nextUnlockList.innerHTML = unlocks
+    .map(text => `<div class="unlock-item">${text}</div>`)
+    .join('');
 }
 
 function renderHabits(state, dom, actions) {
@@ -168,6 +244,7 @@ function renderHabits(state, dom, actions) {
     dom.habitManageList.innerHTML = '<div class="helper-text">習慣がありません。</div>';
     return;
   }
+
   habits.forEach((habit, index) => {
     const item = document.createElement('div');
     item.className = 'habit-manage-item';
@@ -195,19 +272,30 @@ function renderHabits(state, dom, actions) {
 
 function renderStats(state, dom, actions) {
   const habits = activeHabits(state);
-  const totalDays = Object.keys(state.dailyLogs).length;
   const totalDone = Object.values(state.dailyLogs).filter(log => log.earnedXpSnapshot > 0).length;
+
   dom.statsSummaryGrid.innerHTML = [
     ['総Lv', state.player.level],
     ['達成日数', `${totalDone}日`],
     ['討伐数', `${state.player.defeatedBossKeys.length}`],
     ['最長表示ストリーク', `${displayGlobalStreak(state)}日`],
-  ].map(([k, v]) => `<div class="stat-card"><div class="label">${k}</div><div class="value">${v}</div></div>`).join('');
+  ]
+    .map(
+      ([k, v]) => `
+        <div class="stat-card">
+          <div class="label">${k}</div>
+          <div class="value">${v}</div>
+        </div>
+      `
+    )
+    .join('');
 
   const entries = heatmapEntries(state);
   const visibleWeeks = state.app.heatmapWeeksVisible;
-  const visibleCount = visibleWeeks === Infinity ? entries.length : Math.min(entries.length, visibleWeeks * 7);
+  const visibleCount =
+    visibleWeeks === Infinity ? entries.length : Math.min(entries.length, visibleWeeks * 7);
   const visibleEntries = entries.slice(0, visibleCount);
+
   dom.heatmapGrid.innerHTML = '';
   visibleEntries.forEach(entry => {
     const cell = document.createElement('div');
@@ -216,6 +304,7 @@ function renderStats(state, dom, actions) {
     cell.style.background = heatColor(entry.rate);
     dom.heatmapGrid.appendChild(cell);
   });
+
   const nextStep = HEATMAP_STEPS.find(step => step > visibleWeeks);
   dom.heatmapMoreButton.textContent = nextStep ? 'もっと見る' : '全期間表示中';
   dom.heatmapMoreButton.disabled = !nextStep;
@@ -226,6 +315,7 @@ function renderStats(state, dom, actions) {
     for (const log of Object.values(state.dailyLogs)) {
       if (log.completedHabitIds?.[habit.id]) total += 1;
     }
+
     const item = document.createElement('div');
     item.className = 'habit-stat-item';
     item.innerHTML = `
@@ -243,40 +333,100 @@ function renderStats(state, dom, actions) {
 }
 
 function renderCollection(state, dom, actions) {
+  // Evolution collection
   dom.evolutionCollectionGrid.innerHTML = '';
+
+  // 通常進化
   evolutionCards(state).forEach(card => {
     const item = document.createElement('div');
     item.className = `collection-item ${card.unlocked ? '' : 'locked'}`;
+
     item.innerHTML = `
       <div class="collection-left">
-        <div class="collection-thumb placeholder-thumb" data-form="${card.key}">${card.unlocked ? '' : '?'}</div>
+        <div class="collection-thumb">
+          <img
+            src="${card.img}"
+            alt="${card.name}"
+            class="collection-image ${card.unlocked ? '' : 'silhouette'}"
+            onerror="this.style.display='none'; this.parentElement.innerHTML += '<span class=&quot;fallback-text&quot;>画像なし</span>';"
+          >
+          ${card.unlocked ? '' : '<span class="collection-question">?</span>'}
+        </div>
         <div>
           <div class="collection-name">${card.unlocked ? card.name : '???'}</div>
-          <div class="collection-desc">${card.unlocked ? card.description : `Lv${card.level}で解放`}</div>
+          <div class="collection-desc">
+            ${card.unlocked ? card.description : `Lv${card.level}で解放`}
+          </div>
         </div>
       </div>
       <div class="reward-pill">${card.unlocked ? 'UNLOCKED' : 'LOCKED'}</div>
     `;
+
     dom.evolutionCollectionGrid.appendChild(item);
   });
 
+  // Lv25以降だけ属性進化を追加表示
+  if (state.player.level >= 25) {
+    attributeEvolutionCards(state).forEach(card => {
+      const item = document.createElement('div');
+      item.className = `collection-item ${card.unlocked ? '' : 'locked'}`;
+
+      item.innerHTML = `
+        <div class="collection-left">
+          <div class="collection-thumb">
+            <img
+              src="${card.img}"
+              alt="${card.name}"
+              class="collection-image ${card.unlocked ? '' : 'silhouette'}"
+              onerror="this.style.display='none'; this.parentElement.innerHTML += '<span class=&quot;fallback-text&quot;>画像なし</span>';"
+            >
+            ${card.unlocked ? '' : '<span class="collection-question">?</span>'}
+          </div>
+          <div>
+            <div class="collection-name">${card.unlocked ? card.name : '???'}</div>
+            <div class="collection-desc">
+              ${card.unlocked ? card.description : `Lv25で解放`}
+            </div>
+          </div>
+        </div>
+        <div class="reward-pill">${card.unlocked ? 'ATTRIBUTE' : 'LOCKED'}</div>
+      `;
+
+      dom.evolutionCollectionGrid.appendChild(item);
+    });
+  }
+
+  // Boss collection
   dom.bossCollectionGrid.innerHTML = '';
   bossCards(state).forEach(card => {
     const item = document.createElement('div');
     item.className = `collection-item ${card.unlocked ? '' : 'locked'}`;
+
     item.innerHTML = `
       <div class="collection-left">
-        <div class="collection-thumb">${card.unlocked ? card.name : '?'}</div>
+        <div class="collection-thumb">
+          <img
+            src="${card.img}"
+            alt="${card.name}"
+            class="collection-image ${card.unlocked ? '' : 'silhouette'}"
+            onerror="this.style.display='none'; this.parentElement.innerHTML += '<span class=&quot;fallback-text&quot;>画像なし</span>';"
+          >
+          ${card.unlocked ? '' : '<span class="collection-question">?</span>'}
+        </div>
         <div>
           <div class="collection-name">${card.unlocked ? card.name : '???'}</div>
-          <div class="collection-desc">${card.unlocked ? card.summary : `Lv${card.level}で出現`}</div>
+          <div class="collection-desc">
+            ${card.unlocked ? card.summary : `Lv${card.level}で出現`}
+          </div>
         </div>
       </div>
       <div class="reward-pill">${card.unlocked ? 'DEFEATED' : 'LOCKED'}</div>
     `;
+
     dom.bossCollectionGrid.appendChild(item);
   });
 
+  // Skills
   dom.skillList.innerHTML = '';
   SKILLS.forEach(skill => {
     const current = state.player.skills[skill.key] || 0;
@@ -289,7 +439,9 @@ function renderCollection(state, dom, actions) {
       </div>
       <div class="skill-right">
         <div class="skill-level-pill">Lv ${current}/${skill.max}</div>
-        <button class="skill-up-button" ${state.player.skillPoints <= 0 || current >= skill.max ? 'disabled' : ''}>+</button>
+        <button class="skill-up-button" ${
+          state.player.skillPoints <= 0 || current >= skill.max ? 'disabled' : ''
+        }>+</button>
       </div>
     `;
     item.querySelector('button').addEventListener('click', () => actions.onUpgradeSkill(skill.key));

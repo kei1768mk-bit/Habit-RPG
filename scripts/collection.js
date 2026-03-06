@@ -8,6 +8,19 @@ export function evolutionCards(state) {
   }));
 }
 
+export function attributeEvolutionCards(state) {
+  const reachedAttributeStage = state.player.level >= 25;
+
+  return ATTRIBUTES.map(attr => ({
+    key: attr.key,
+    level: 25,
+    name: `${attr.name} Phoenix`,
+    description: attr.summary,
+    img: attr.img,
+    unlocked: reachedAttributeStage,
+  }));
+}
+
 export function bossCards(state) {
   return BOSSES.map(boss => ({
     ...boss,
@@ -17,5 +30,11 @@ export function bossCards(state) {
 
 export function attributeSummary(state) {
   const attr = ATTRIBUTES.find(a => a.key === state.player.attribute);
-  return attr ?? { key: 'unawakened', name: 'Unawakened', summary: 'まだ属性は眠っている。' };
+
+  return attr ?? {
+    key: 'unawakened',
+    name: 'Unawakened',
+    summary: 'まだ属性は眠っている。',
+    img: null,
+  };
 }
