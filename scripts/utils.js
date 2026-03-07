@@ -46,3 +46,8 @@ export function percent(value, total) {
   if (!total) return 0;
   return Math.round((value / total) * 100);
 }
+
+
+export function formatXp(value) {
+  return Number(value || 0).toFixed(2);
+}
